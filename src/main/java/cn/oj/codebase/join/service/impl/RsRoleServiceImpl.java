@@ -3,7 +3,7 @@ package cn.oj.codebase.join.service.impl;
 import cn.oj.codebase.join.entity.RsRole;
 import cn.oj.codebase.join.mapper.RsRoleMapper;
 import cn.oj.codebase.join.service.IRsRoleService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**

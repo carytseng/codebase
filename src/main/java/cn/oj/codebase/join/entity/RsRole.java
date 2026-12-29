@@ -1,11 +1,10 @@
 package cn.oj.codebase.join.entity;
 
-import java.util.Set;
-
-import cn.oj.codebase.generator.base.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
+import java.util.Set;
 
 /**
  * <p>

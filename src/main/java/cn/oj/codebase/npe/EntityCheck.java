@@ -1,7 +1,5 @@
 package cn.oj.codebase.npe;
 
-import cn.oj.codebase.generator.sys.entity.RsUser;
-
 import java.util.Optional;
 
 /**
@@ -13,8 +11,11 @@ import java.util.Optional;
  */
 public class EntityCheck {
     public static void main(String[] args) {
-        RsUser user = null;
-        String actualName = Optional.ofNullable(user).map(u -> u.getActualName()).orElseGet(()->{return null;});
+        User user = null;
+        String actualName = Optional.ofNullable(user).map(User::actualName).orElse(null);
         System.out.println(actualName);
+    }
+
+    private record User(String actualName) {
     }
 }

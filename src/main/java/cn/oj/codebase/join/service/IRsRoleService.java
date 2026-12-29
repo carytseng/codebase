@@ -1,7 +1,7 @@
 package cn.oj.codebase.join.service;
 
 import cn.oj.codebase.join.entity.RsRole;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * <p>

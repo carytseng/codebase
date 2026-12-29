@@ -21,6 +21,9 @@ spring:
       stat-view-servlet:
         enabled: false
 
+  jackson:
+    use-jackson2-defaults: true
+
   application:
     name: @artifactId@
 
@@ -58,8 +61,8 @@ opencloud:
     title: 代码快速开发库
 
 mybatis-plus:
-  typeAliasesPackage: cn.oj.codebase.generator.dto,cn.cary.codebase.**.entity
-  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: cn.oj.codebase.join.entity,cn.oj.codebase.easyrule.entity
+  mapper-locations: classpath*:mapper/join/*.xml
 
 mybatis:
   configuration:
@@ -71,10 +74,7 @@ elasticsearch:
 
 # Sa-Token SSO 配置
 sa-token:
-  sso:
-    # SSO Server 端地址
-    auth-url: http://127.0.0.1:9000/sso/auth
-    # 配置 Sa-Token 单独使用的Redis连接
-    # token: http://127.0.0.1:9000/sso/token
-    # is-slo: true
+  sso-client:
+    server-url: http://127.0.0.1:9000
+    auth-url: /sso/auth
     is-http: true

@@ -3,7 +3,7 @@ package cn.oj.codebase.join.service.impl;
 import cn.oj.codebase.join.entity.RsMenu;
 import cn.oj.codebase.join.mapper.RsMenuMapper;
 import cn.oj.codebase.join.service.IRsMenuService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**

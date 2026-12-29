@@ -24,7 +24,6 @@ import org.springframework.stereotype.Service;
 
 import java.rmi.ServerException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author rwe
@@ -72,60 +71,53 @@ public class RuleService {
 		
 		JSONObject o = JSON.parseObject(json);
 		Facts facts = new Facts();
-		for (String key : o.keySet()) {
-			facts.put(key, o.get(key));
-		}
+		o.forEach(facts::put);
 
 		Rules rules = new Rules();
 		List<String> tactics = pack.getTactics();
-		if (tactics == null || tactics.size() == 0) {
+		if (tactics == null || tactics.isEmpty()) {
 			throw new ServerException("规则集中没有定义规则");
 		}
 		List<RuleEntity> ruleEntities = ruleMapper
 				.selectList(Wrappers.<RuleEntity>lambdaQuery().in(RuleEntity::getCode, tactics));
-		List<OrderedRule> orders = ruleEntities.stream()
-				.map(entity -> new OrderedRule(entity, tactics.indexOf(entity.getCode()))).collect(Collectors.toList());
-		List<Rule> ruleList = orders.stream().map(order -> {
-			RuleEntity entity = order.getEntity();
-			int priority = order.getPriority();
-//				String code = entity.getCode();
-			String name = entity.getName();
-			String desc = entity.getDescription();
+		Object[] configuredRules = ruleEntities.stream()
+				.map(entity -> buildRule(entity, tactics.indexOf(entity.getCode())))
+				.toArray();
+		rules.register(configuredRules);
 
-			String condition = entity.getExpression();
-			List<String> actions = entity.getAction();
-			if (actions == null || actions.size() == 0) {
-				return EMPTY_RULE;
+		return new PackageWorker(rulesEngine, facts, rules);
+	}
+
+	private Rule buildRule(RuleEntity entity, int priority) {
+		List<String> actions = entity.getAction();
+		if (actions == null || actions.isEmpty()) {
+			return EMPTY_RULE;
+		}
+		String name = entity.getName();
+		String desc = entity.getDescription();
+		String condition = entity.getExpression();
+
+		return switch (entity.getType()) {
+			case CODE -> {
+				Object bean = SpringContextUtils.getBeanById(actions.getFirst());
+				yield new SpBeanRule(bean).name(name).description(desc).priority(priority);
 			}
-			RuleEntity.RuleType type = entity.getType();
-			Rule r = EMPTY_RULE;
-			switch (type) {
-			case CODE:
-				Object bean = SpringContextUtils.getBeanById(actions.get(0));
-				SpBeanRule beanRule = new SpBeanRule(bean).name(name).description(desc).priority(priority);
-				return beanRule;
-			case SPEL:
+			case SPEL -> {
 				SpELRule spel = new SpELRule().name(name).description(desc).priority(priority).when(condition);
 				for (String action : actions) {
 					spel = spel.then(action);
 				}
-				return spel;
-			case MVEL:
+				yield spel;
+			}
+			case MVEL -> {
 				MVELRule mvel = new MVELRule().name(name).description(desc).priority(priority).when(condition);
 				for (String action : actions) {
 					mvel = mvel.then(action);
 				}
-				return mvel;
-			case GROUP:
-
-			default:
-
+				yield mvel;
 			}
-			return r;
-		}).collect(Collectors.toList());
-		rules.register(ruleList.toArray());
-		
-		return new PackageWorker(rulesEngine, facts, rules);
+			case GROUP -> EMPTY_RULE;
+		};
 	}
 
 	private static final Rule EMPTY_RULE = new Rule() {
@@ -147,22 +139,4 @@ public class RuleService {
 
 	};
 
-	private class OrderedRule {
-		private RuleEntity entity;
-		private int priority;
-
-		public OrderedRule(RuleEntity entity, int priority) {
-			this.entity = entity;
-			this.priority = priority;
-		}
-
-		public RuleEntity getEntity() {
-			return entity;
-		}
-
-		public int getPriority() {
-			return priority;
-		}
-
-	}
 }

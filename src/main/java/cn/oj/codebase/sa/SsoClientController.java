@@ -1,14 +1,14 @@
 package cn.oj.codebase.sa;
 
-import cn.dev33.satoken.config.SaSsoConfig;
-import cn.dev33.satoken.sso.SaSsoUtil;
+import cn.dev33.satoken.sso.template.SaSsoClientUtil;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.util.SaResult;
-import com.ejlchina.okhttps.OkHttps;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Sa-Token-SSO Client端 Controller
@@ -34,28 +34,15 @@ public class SsoClientController {
      */
     @RequestMapping("/sso/*")
     public Object ssoRequest() {
-        // SaSsoHandle已移除，使用 SaSsoUtil 替代
-        return new Object();
-    }
-
-    // 配置SSO相关参数
-    @Autowired
-    private void configSso(SaSsoConfig sso) {
-        // ... 其他代码
-
-        // 配置 Http 请求处理器
-        sso.setSendHttp(url -> {
-            System.out.println("发起请求：" + url);
-            return OkHttps.sync(url).get().getBody().toString();
-        });
+        return Map.of();
     }
 
     // 查询我的账号信息
     @RequestMapping("/sso/myinfo")
     public Object myinfo() {
-        Object userinfo = SaSsoUtil.getUserinfo(StpUtil.getLoginId());
-        System.out.println("--------info：" + userinfo);
-        return userinfo;
+        Map<String, Object> params = new HashMap<>();
+        params.put("loginId", StpUtil.getLoginId());
+        return SaSsoClientUtil.getData(params);
     }
 
 

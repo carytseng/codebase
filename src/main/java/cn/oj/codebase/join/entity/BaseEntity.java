@@ -1,4 +1,4 @@
-package cn.oj.codebase.generator.base;
+package cn.oj.codebase.join.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;

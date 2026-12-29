@@ -14,8 +14,10 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.listener.ContainerProperties;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
-import org.springframework.kafka.support.serializer.JsonSerializer;
+import org.springframework.kafka.support.JacksonMapperUtils;
+import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
+import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
+import tools.jackson.databind.cfg.DateTimeFeature;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -87,7 +89,7 @@ public class KafkaConfig {
         Map<String, Object> props = new HashMap<>();
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JacksonJsonSerializer.class);
         // 生产者确认机制
         props.put(ProducerConfig.ACKS_CONFIG, "all");
         // 重试次数
@@ -100,7 +102,11 @@ public class KafkaConfig {
         // SASL 认证（如果配置了）
         addSaslIfConfigured(props);
 
-        return new DefaultKafkaProducerFactory<>(props);
+        var messageMapper = JacksonMapperUtils.enhancedJsonMapper().rebuild()
+                .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .build();
+        return new DefaultKafkaProducerFactory<>(props, StringSerializer::new,
+                () -> new JacksonJsonSerializer<>(messageMapper));
     }
 
     @Bean
@@ -115,9 +121,9 @@ public class KafkaConfig {
         Map<String, Object> props = new HashMap<>();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
-        props.put(JsonDeserializer.TYPE_MAPPINGS, "message:cn.oj.codebase.mq.kafka.model.KafkaMessage");
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JacksonJsonDeserializer.class);
+        props.put(JacksonJsonDeserializer.TRUSTED_PACKAGES, "cn.oj.codebase.mq.kafka.model");
+        props.put(JacksonJsonDeserializer.TYPE_MAPPINGS, "message:cn.oj.codebase.mq.kafka.model.KafkaMessage");
         // 自动提交偏移量（建议手动提交）
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
         // 从最早的消息开始消费
